@@ -8,11 +8,11 @@ import '@fontsource/manrope/800.css';
 import './globals.css';
 import { Pwa } from '@/components/pwa';
 export const metadata: Metadata = {
-  title: { default: 'Insight Hub — PT. Prima Fara Textile', template: '%s | Insight Hub' },
+  title: { default: 'Prima Dashboard — PT. Prima Fara Textile', template: '%s | Prima Dashboard' },
   description: 'Portal Dashboard Analitik PT. Prima Fara Textile',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Insight Hub' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Prima Dashboard' },
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = {

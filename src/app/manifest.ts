@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Insight Hub — PT. Prima Fara Textile',
-    short_name: 'Insight Hub',
+    name: 'Prima Dashboard — PT. Prima Fara Textile',
+    short_name: 'Prima Dashboard',
     description: 'Portal Dashboard Analitik PT. Prima Fara Textile',
     lang: 'id',
     start_url: '/',
