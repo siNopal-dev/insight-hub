@@ -19,7 +19,7 @@ export function Shell({
               <img src="/logo-pft.png" alt="Logo PFT" width="42" height="42" />
             </span>
             <span>
-              <strong>Insight Hub</strong>
+              <strong>Prima Dashboard</strong>
               <small>PT. PRIMA FARA TEXTILE</small>
             </span>
           </Link>
