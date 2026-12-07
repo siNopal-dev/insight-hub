@@ -559,11 +559,116 @@ textarea::placeholder {
   white-space: nowrap;
   font-size: 12px;
 }
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.inline-action {
+  align-self: flex-start;
+  text-align: left;
+}
+.department-form {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.department-form h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.checkbox-label input {
+  width: auto;
+  margin: 0;
+}
+.users-table th:nth-child(2) {
+  width: 30%;
+}
+.users-table th:nth-child(3) {
+  width: 96px;
+}
+.users-table th:last-child {
+  width: 110px;
+}
+.mappings-table th:nth-child(2) {
+  width: 30%;
+}
+.mappings-table th:last-child {
+  width: 90px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge-active {
+  color: #047857;
+  background: #ecfdf5;
+}
+.badge-inactive {
+  color: #64748b;
+  background: #f1f5f9;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.panel-header p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.panel-header .button {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.panel-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.search-input {
+  max-width: 320px;
+}
 .settings-grid {
   display: grid;
   grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr);
   gap: 32px;
   align-items: start;
+}
+.full-width {
+  grid-column: 1 / -1;
+  margin-top: 16px;
 }
 .panel {
   background: white;
@@ -913,6 +1018,7 @@ dialog::backdrop {
   }
   .section-heading {
     align-items: flex-start;
+    flex-wrap: wrap;
     margin-bottom: 24px;
     gap: 10px;
   }

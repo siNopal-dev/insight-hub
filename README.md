@@ -48,6 +48,8 @@ Daftar/detail/ubah/hapus memeriksa izin di server. Edit memeriksa kategori lama 
 
 ## Sesi dan performa
 
+Pengaturan admin menyediakan **Kelola Pengguna** di `/setting/pengguna`: tambah/edit akun dan password awal, pilih departemen/grup akses aktif, serta nonaktifkan pengguna tanpa menghapus relasi laporan atau favorit. Password baru mencabut sesi pengguna lama; akun nonaktif tidak bisa login. Departemen baru dapat dibuat dari form pengguna dan langsung disimpan ke `public.departments`, lalu otomatis terpilih. Hanya admin yang dapat menggunakan API pengelolaan ini. Grup akses dan pemetaan kategorinya tetap dikelola terpisah di database.
+
 Cookie opaque HttpOnly, Secure produksi, SameSite=Lax; server menyimpan hash ID sesi. Sesi diperiksa bersama profil dalam satu query. React cache hanya menghindari pengulangan selama render server yang sama; tidak ada cache otorisasi global. Route handler selalu membaca data terbaru.
 
 Password hash berubah, profil nonaktif, role tidak valid, sesi dicabut atau kedaluwarsa menyebabkan sesi ditolak. Role/grup terbaru digunakan pada request berikutnya. Sesi berlaku 14 hari sejak login pada perangkat tersebut (absolut, tanpa silent refresh); sesi lama tetap mengikuti masa berlaku saat dibuat. `npm run session:revoke -- USER_ID` atau `--all` mencabut sesi. encrypted_token dipertahankan kosong untuk kompatibilitas tabel lama; utilitas seal/unseal tetap tersedia sebagai utilitas legacy, tidak dipakai login.

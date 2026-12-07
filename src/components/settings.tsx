@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Category, Report } from '@/lib/types';
@@ -78,9 +79,17 @@ export function Settings({ reports, categories }: { reports: Report[]; categorie
     <div className="container settings">
       <div className="section-heading">
         <h1>Manajemen Katalog Dashboard</h1>
-        <button className="button secondary" onClick={reset} disabled={busy}>
-          + Tambah Baru
-        </button>
+        <div className="heading-actions">
+          <Link className="button secondary" href="/setting/pengguna">
+            Kelola Pengguna
+          </Link>
+          <Link className="button secondary" href="/setting/grup-akses">
+            Kelola Grup Akses
+          </Link>
+          <button className="button secondary" onClick={reset} disabled={busy}>
+            + Tambah Baru
+          </button>
+        </div>
       </div>
       {error && (
         <div className="notice error" role="alert">
