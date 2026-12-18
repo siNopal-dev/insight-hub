@@ -32,6 +32,7 @@ export function AccessGroupSettings({
     categoryId: '',
     accessGroupId: '',
   });
+  const [editing, setEditing] = useState<AccessGroupMapping | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -66,7 +67,12 @@ export function AccessGroupSettings({
         category: { id: string; name: string; slug: string };
       };
       await refreshData();
-      setMappingForm({ ...mappingForm, categoryId: result.category.id });
+      if (editing) {
+        setEditing(null);
+        setMappingForm({ categoryId: result.category.id, accessGroupId: '' });
+      } else {
+        setMappingForm({ ...mappingForm, categoryId: result.category.id });
+      }
       setCategoryForm({ name: '', slug: '' });
       addCategoryDialog.current?.close();
       setSuccess('Kategori baru berhasil ditambahkan.');
@@ -77,17 +83,43 @@ export function AccessGroupSettings({
     }
   }
 
+  function editMapping(mapping: AccessGroupMapping) {
+    setEditing(mapping);
+    setMappingForm({
+      categoryId: mapping.category_id,
+      accessGroupId: mapping.access_group_id,
+    });
+    setError('');
+    setSuccess('');
+  }
+
+  function cancelEdit() {
+    setEditing(null);
+    setMappingForm({ categoryId: '', accessGroupId: '' });
+    setError('');
+  }
+
   async function addMapping(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setError('');
     setSuccess('');
+    const wasEditing = !!editing;
     try {
-      await api('/api/access-mappings', 'POST', mappingForm);
+      if (editing) {
+        await api('/api/access-mappings', 'PATCH', {
+          ...mappingForm,
+          originalCategoryId: editing.category_id,
+          originalAccessGroupId: editing.access_group_id,
+        });
+      } else {
+        await api('/api/access-mappings', 'POST', mappingForm);
+      }
       await refreshData();
       setMappingForm({ categoryId: '', accessGroupId: '' });
-      setSuccess('Mapping berhasil ditambahkan.');
+      setEditing(null);
+      setSuccess(wasEditing ? 'Mapping berhasil diperbarui.' : 'Mapping berhasil ditambahkan.');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -106,6 +138,14 @@ export function AccessGroupSettings({
         accessGroupId: deleteTarget.access_group_id,
       });
       await refreshData();
+      if (
+        editing &&
+        editing.category_id === deleteTarget.category_id &&
+        editing.access_group_id === deleteTarget.access_group_id
+      ) {
+        setEditing(null);
+        setMappingForm({ categoryId: '', accessGroupId: '' });
+      }
       confirm.current?.close();
       setDeleteTarget(null);
       setSuccess('Mapping berhasil dihapus.');
@@ -142,7 +182,7 @@ export function AccessGroupSettings({
       )}
       <div className="settings-grid">
         <section className="editor panel">
-          <h2>Tambah Mapping</h2>
+          <h2>{editing ? 'Edit Mapping' : 'Tambah Mapping'}</h2>
           <form onSubmit={addMapping} className="form-stack">
             <fieldset disabled={busy}>
               <label>
@@ -160,6 +200,10 @@ export function AccessGroupSettings({
                         {cat.name}
                       </option>
                     ))}
+                  {editing &&
+                    !categories.some((c) => c.is_active && c.id === mappingForm.categoryId) && (
+                      <option value={editing.category_id}>{editing.category}</option>
+                    )}
                 </select>
               </label>
               <label>
@@ -177,6 +221,9 @@ export function AccessGroupSettings({
                       {group.name}
                     </option>
                   ))}
+                  {editing && !eligibleGroups.some((g) => g.id === mappingForm.accessGroupId) && (
+                    <option value={editing.access_group_id}>{editing.access_group}</option>
+                  )}
                 </select>
               </label>
               <p className="field-hint">
@@ -184,8 +231,18 @@ export function AccessGroupSettings({
                 "All Akses" tidak perlu mapping.
               </p>
               <button className="button blue wide" disabled={busy}>
-                {busy ? 'Memproses…' : 'Simpan Mapping'}
+                {busy ? 'Memproses…' : editing ? 'Simpan Perubahan' : 'Simpan Mapping'}
               </button>
+              {editing && (
+                <button
+                  type="button"
+                  className="button secondary wide"
+                  disabled={busy}
+                  onClick={cancelEdit}
+                >
+                  Batal Edit
+                </button>
+              )}
             </fieldset>
           </form>
           <button
@@ -216,6 +273,13 @@ export function AccessGroupSettings({
                       <span className="category-label">{mapping.access_group}</span>
                     </td>
                     <td className="actions">
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => editMapping(mapping)}
+                      >
+                        Edit
+                      </button>
                       <button
                         className="text-button danger"
                         disabled={busy}
