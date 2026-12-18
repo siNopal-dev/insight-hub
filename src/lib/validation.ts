@@ -45,31 +45,34 @@ export const departmentSchema = z
     description: z.string().trim().max(500),
   })
   .strict();
+const categoryName = z.string().trim().min(1, 'Nama kategori wajib diisi.').max(100);
+const categorySlug = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Slug harus huruf kecil dan strip, contoh: cost-control');
 export const categorySchema = z
   .object({
-    name: z.string().trim().min(1, 'Nama kategori wajib diisi.').max(100),
-    slug: z
-      .string()
-      .trim()
-      .min(1)
-      .max(100)
-      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Slug harus huruf kecil dan strip, contoh: cost-control'),
+    name: categoryName,
+    slug: categorySlug,
     description: z.string().trim().max(500),
     icon: z.string().trim().max(10),
+    accessGroupId: z.uuid(),
+  })
+  .strict();
+export const updateCategorySchema = z
+  .object({
+    name: categoryName,
+    slug: categorySlug,
+    accessGroupId: z.uuid(),
+    originalAccessGroupId: z.uuid(),
   })
   .strict();
 export const accessGroupMappingSchema = z
   .object({
     accessGroupId: z.uuid(),
     categoryId: z.uuid(),
-  })
-  .strict();
-export const updateAccessGroupMappingSchema = z
-  .object({
-    accessGroupId: z.uuid(),
-    categoryId: z.uuid(),
-    originalAccessGroupId: z.uuid(),
-    originalCategoryId: z.uuid(),
   })
   .strict();
 export const updateDepartmentSchema = z
