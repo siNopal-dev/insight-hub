@@ -7,9 +7,6 @@ import type { ManagedCategory, AccessGroup, AccessGroupMapping } from '@/lib/acc
 type CategoryForm = {
   name: string;
   slug: string;
-};
-type MappingForm = {
-  categoryId: string;
   accessGroupId: string;
 };
 
@@ -27,9 +24,6 @@ export function AccessGroupSettings({
   const [categoryForm, setCategoryForm] = useState<CategoryForm>({
     name: '',
     slug: '',
-  });
-  const [mappingForm, setMappingForm] = useState<MappingForm>({
-    categoryId: '',
     accessGroupId: '',
   });
   const [editing, setEditing] = useState<AccessGroupMapping | null>(null);
@@ -39,7 +33,6 @@ export function AccessGroupSettings({
   const [deleteTarget, setDeleteTarget] = useState<AccessGroupMapping | null>(null);
   const categoryInput = useRef<HTMLInputElement>(null);
   const confirm = useRef<HTMLDialogElement>(null);
-  const addCategoryDialog = useRef<HTMLDialogElement>(null);
 
   const eligibleGroups = accessGroups.filter((g) => !g.all_categories);
 
@@ -52,54 +45,30 @@ export function AccessGroupSettings({
     setMappings(data.mappings);
   }
 
-  async function addCategory(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    setBusy(true);
+  function resetForm() {
+    setCategoryForm({ name: '', slug: '', accessGroupId: '' });
+    setEditing(null);
     setError('');
-    setSuccess('');
-    try {
-      const result = (await api('/api/categories', 'POST', {
-        ...categoryForm,
-        description: '',
-        icon: '',
-      })) as {
-        category: { id: string; name: string; slug: string };
-      };
-      await refreshData();
-      if (editing) {
-        setEditing(null);
-        setMappingForm({ categoryId: result.category.id, accessGroupId: '' });
-      } else {
-        setMappingForm({ ...mappingForm, categoryId: result.category.id });
-      }
-      setCategoryForm({ name: '', slug: '' });
-      addCategoryDialog.current?.close();
-      setSuccess('Kategori baru berhasil ditambahkan.');
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
   }
 
   function editMapping(mapping: AccessGroupMapping) {
+    const category = categories.find((c) => c.id === mapping.category_id);
     setEditing(mapping);
-    setMappingForm({
-      categoryId: mapping.category_id,
+    setCategoryForm({
+      name: category?.name ?? mapping.category,
+      slug: category?.slug ?? '',
       accessGroupId: mapping.access_group_id,
     });
     setError('');
     setSuccess('');
+    categoryInput.current?.focus();
   }
 
   function cancelEdit() {
-    setEditing(null);
-    setMappingForm({ categoryId: '', accessGroupId: '' });
-    setError('');
+    resetForm();
   }
 
-  async function addMapping(event: React.FormEvent<HTMLFormElement>) {
+  async function saveCategory(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
@@ -108,18 +77,28 @@ export function AccessGroupSettings({
     const wasEditing = !!editing;
     try {
       if (editing) {
-        await api('/api/access-mappings', 'PATCH', {
-          ...mappingForm,
-          originalCategoryId: editing.category_id,
+        await api(`/api/categories/${encodeURIComponent(editing.category_id)}`, 'PATCH', {
+          name: categoryForm.name,
+          slug: categoryForm.slug,
+          accessGroupId: categoryForm.accessGroupId,
           originalAccessGroupId: editing.access_group_id,
         });
       } else {
-        await api('/api/access-mappings', 'POST', mappingForm);
+        await api('/api/categories', 'POST', {
+          ...categoryForm,
+          description: '',
+          icon: '',
+        });
       }
       await refreshData();
-      setMappingForm({ categoryId: '', accessGroupId: '' });
+      setCategoryForm({ name: '', slug: '', accessGroupId: '' });
       setEditing(null);
-      setSuccess(wasEditing ? 'Mapping berhasil diperbarui.' : 'Mapping berhasil ditambahkan.');
+      setSuccess(
+        wasEditing
+          ? 'Kategori dan mapping berhasil diperbarui.'
+          : 'Kategori dan mapping berhasil ditambahkan.',
+      );
+      categoryInput.current?.focus();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -143,8 +122,7 @@ export function AccessGroupSettings({
         editing.category_id === deleteTarget.category_id &&
         editing.access_group_id === deleteTarget.access_group_id
       ) {
-        setEditing(null);
-        setMappingForm({ categoryId: '', accessGroupId: '' });
+        resetForm();
       }
       confirm.current?.close();
       setDeleteTarget(null);
@@ -182,36 +160,36 @@ export function AccessGroupSettings({
       )}
       <div className="settings-grid">
         <section className="editor panel">
-          <h2>{editing ? 'Edit Mapping' : 'Tambah Mapping'}</h2>
-          <form onSubmit={addMapping} className="form-stack">
+          <h2>{editing ? 'Edit Kategori & Mapping' : 'Tambah Kategori'}</h2>
+          <form onSubmit={saveCategory} className="form-stack">
             <fieldset disabled={busy}>
               <label>
-                Kategori <span>*</span>
-                <select
-                  value={mappingForm.categoryId}
-                  onChange={(e) => setMappingForm({ ...mappingForm, categoryId: e.target.value })}
+                Nama kategori <span>*</span>
+                <input
+                  ref={categoryInput}
+                  value={categoryForm.name}
+                  onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                  maxLength={100}
                   required
-                >
-                  <option value="">Pilih kategori</option>
-                  {categories
-                    .filter((c) => c.is_active)
-                    .map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  {editing &&
-                    !categories.some((c) => c.is_active && c.id === mappingForm.categoryId) && (
-                      <option value={editing.category_id}>{editing.category}</option>
-                    )}
-                </select>
+                />
+              </label>
+              <label>
+                Slug <span>*</span>
+                <input
+                  value={categoryForm.slug}
+                  onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
+                  maxLength={100}
+                  placeholder="cost-control"
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  required
+                />
               </label>
               <label>
                 Grup Akses <span>*</span>
                 <select
-                  value={mappingForm.accessGroupId}
+                  value={categoryForm.accessGroupId}
                   onChange={(e) =>
-                    setMappingForm({ ...mappingForm, accessGroupId: e.target.value })
+                    setCategoryForm({ ...categoryForm, accessGroupId: e.target.value })
                   }
                   required
                 >
@@ -221,17 +199,17 @@ export function AccessGroupSettings({
                       {group.name}
                     </option>
                   ))}
-                  {editing && !eligibleGroups.some((g) => g.id === mappingForm.accessGroupId) && (
+                  {editing && !eligibleGroups.some((g) => g.id === categoryForm.accessGroupId) && (
                     <option value={editing.access_group_id}>{editing.access_group}</option>
                   )}
                 </select>
               </label>
               <p className="field-hint">
-                Mapping menentukan kategori mana yang bisa diakses oleh grup akses tertentu. Grup
-                "All Akses" tidak perlu mapping.
+                Kategori baru langsung dipetakan ke grup akses yang dipilih. Grup "All Akses" tidak
+                perlu mapping.
               </p>
               <button className="button blue wide" disabled={busy}>
-                {busy ? 'Memproses…' : editing ? 'Simpan Perubahan' : 'Simpan Mapping'}
+                {busy ? 'Memproses…' : editing ? 'Simpan Perubahan' : 'Simpan Kategori'}
               </button>
               {editing && (
                 <button
@@ -245,13 +223,6 @@ export function AccessGroupSettings({
               )}
             </fieldset>
           </form>
-          <button
-            type="button"
-            className="text-button inline-action"
-            onClick={() => addCategoryDialog.current?.showModal()}
-          >
-            + Tambah kategori baru
-          </button>
         </section>
         <section className="panel table-panel" aria-label="Daftar mapping grup akses">
           <div className="table-scroll">
@@ -296,7 +267,7 @@ export function AccessGroupSettings({
                 {!mappings.length && (
                   <tr>
                     <td colSpan={3} className="table-empty">
-                      Belum ada mapping. Tambahkan melalui form di samping.
+                      Belum ada kategori. Tambahkan melalui form di samping.
                     </td>
                   </tr>
                 )}
@@ -330,57 +301,6 @@ export function AccessGroupSettings({
             {busy ? 'Memproses…' : 'Hapus Mapping'}
           </button>
         </div>
-      </dialog>
-      <dialog
-        ref={addCategoryDialog}
-        className="confirm-dialog"
-        aria-labelledby="add-category-title"
-        onCancel={(event) => {
-          if (busy) event.preventDefault();
-        }}
-      >
-        <h2 id="add-category-title">Tambah Kategori</h2>
-        <form onSubmit={addCategory} className="form-stack">
-          <fieldset disabled={busy}>
-            <label>
-              Nama kategori <span>*</span>
-              <input
-                ref={categoryInput}
-                value={categoryForm.name}
-                onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                maxLength={100}
-                required
-              />
-            </label>
-            <label>
-              Slug <span>*</span>
-              <input
-                value={categoryForm.slug}
-                onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
-                maxLength={100}
-                placeholder="cost-control"
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                required
-              />
-            </label>
-            <p className="field-hint">
-              Slug digunakan untuk URL kategori, contoh: cost-control, finance, production
-            </p>
-          </fieldset>
-          <div className="dialog-actions">
-            <button
-              type="button"
-              className="button secondary"
-              disabled={busy}
-              onClick={() => addCategoryDialog.current?.close()}
-            >
-              Batal
-            </button>
-            <button className="button blue" disabled={busy}>
-              {busy ? 'Memproses…' : 'Simpan'}
-            </button>
-          </div>
-        </form>
       </dialog>
     </div>
   );
