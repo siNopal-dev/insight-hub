@@ -64,6 +64,14 @@ export const accessGroupMappingSchema = z
     categoryId: z.uuid(),
   })
   .strict();
+export const updateAccessGroupMappingSchema = z
+  .object({
+    accessGroupId: z.uuid(),
+    categoryId: z.uuid(),
+    originalAccessGroupId: z.uuid(),
+    originalCategoryId: z.uuid(),
+  })
+  .strict();
 export const updateDepartmentSchema = z
   .object({
     name: z.string().trim().min(1, 'Nama departemen wajib diisi.').max(100),
