@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import type { User } from '@/lib/types';
 export function AccountControls({ user, settings }: { user: User; settings: boolean }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
+  const confirmLogout = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const channel =
       typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ih-auth') : null;
@@ -46,7 +47,12 @@ export function AccountControls({ user, settings }: { user: User; settings: bool
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
+      confirmLogout.current?.close();
     }
+  }
+  function openLogoutDialog() {
+    setError('');
+    confirmLogout.current?.showModal();
   }
   return (
     <div className="account">
@@ -58,7 +64,7 @@ export function AccountControls({ user, settings }: { user: User; settings: bool
           {settings ? 'Beranda' : 'Pengaturan'}
         </Link>
       )}
-      <button className="nav-button logout" onClick={logout} disabled={busy}>
+      <button className="nav-button logout" onClick={openLogoutDialog} disabled={busy}>
         {busy ? 'Keluar…' : 'Keluar'}
       </button>
       {error && (
@@ -66,6 +72,29 @@ export function AccountControls({ user, settings }: { user: User; settings: bool
           {error}
         </p>
       )}
+      <dialog
+        ref={confirmLogout}
+        className="confirm-dialog"
+        aria-labelledby="logout-title"
+        onCancel={(event) => {
+          if (busy) event.preventDefault();
+        }}
+      >
+        <h2 id="logout-title">Yakin ingin keluar?</h2>
+        <p>Anda akan keluar dari sesi ini.</p>
+        <div className="dialog-actions">
+          <button
+            className="button secondary"
+            disabled={busy}
+            onClick={() => confirmLogout.current?.close()}
+          >
+            Batal
+          </button>
+          <button className="button destructive" disabled={busy} onClick={logout}>
+            {busy ? 'Keluar…' : 'Yakin'}
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }
