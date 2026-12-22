@@ -885,6 +885,53 @@ dialog::backdrop {
   font-size: 23px;
   color: var(--muted);
 }
+.install-bubble {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 39;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px 10px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 30px #162e6e26;
+  border-radius: 999px;
+  font-size: 13px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+.install-bubble img {
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.install-bubble span {
+  font-weight: 500;
+  color: var(--navy);
+}
+.install-bubble .button {
+  font-size: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.install-bubble .dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.install-bubble .dismiss:hover {
+  background: #e2e8f0;
+}
 .error-page {
   max-width: 640px;
   margin: 15vh auto;
@@ -1066,6 +1113,17 @@ dialog::backdrop {
   }
   .pwa-bar span {
     max-width: 180px;
+  }
+  .install-bubble {
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .install-bubble img {
+    display: none;
+  }
+  .install-bubble .button {
+    padding: 7px 11px;
   }
   footer span {
     display: block;
